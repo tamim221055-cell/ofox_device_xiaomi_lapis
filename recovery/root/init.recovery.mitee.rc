@@ -1,0 +1,35 @@
+on init
+    setprop ro.hardware.gatekeeper mitee
+    setprop keymaster_ver 3.0
+
+service tee-supplicant /vendor/bin/tee-supplicant
+    user root
+    group root system
+    seclabel u:r:recovery:s0
+    setenv LD_LIBRARY_PATH /vendor/lib64:/system/lib64
+    disabled
+
+service vendor.keymint-mitee /vendor/bin/hw/android.hardware.security.keymint@3.0-service.mitee
+    user root
+    group root system
+    seclabel u:r:recovery:s0
+    setenv LD_LIBRARY_PATH /vendor/lib64:/system/lib64
+    disabled
+
+service vendor.gatekeeper_mitee /vendor/bin/hw/android.hardware.gatekeeper-service.mitee
+    user root
+    group root system
+    seclabel u:r:recovery:s0
+    setenv LD_LIBRARY_PATH /vendor/lib64:/system/lib64
+    disabled
+
+on fs
+    wait /dev/block/by-name/persist
+    mkdir /mnt/vendor/persist 0771 system system
+
+on boot
+    chmod 0660 /dev/tee0
+    chmod 0660 /dev/teepriv0
+    start tee-supplicant
+    start vendor.keymint-mitee
+    start vendor.gatekeeper_mitee
