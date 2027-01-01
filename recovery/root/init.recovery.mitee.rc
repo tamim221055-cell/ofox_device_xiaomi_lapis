@@ -33,3 +33,8 @@ on boot
     start tee-supplicant
     start vendor.keymint-mitee
     start vendor.gatekeeper_mitee
+
+# touch driver (Novatek), panel modules come from stock vendor_boot
+on boot
+    insmod /vendor/lib/modules/xiaomi_touch_common.ko
+    insmod /vendor/lib/modules/nt38771.ko
